@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.Json;
 namespace Offlags.Services;
 public sealed class SettingsStore
