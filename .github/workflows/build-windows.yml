@@ -1,0 +1,44 @@
+name: Build offlags for Windows
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v7
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore ./offlags.csproj
+
+      - name: Build
+        run: dotnet build ./offlags.csproj -c Release --no-restore
+
+      - name: Publish EXE
+        run: dotnet publish ./offlags.csproj -c Release -r win-x64 --self-contained true -o ./publish -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+
+      - name: Create ZIP
+        shell: pwsh
+        run: Compress-Archive -Path ./publish/* -DestinationPath ./offlags-win-x64.zip
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v7
+        with:
+          name: offlags-win-x64
+          path: ./offlags-win-x64.zip
+          retention-days: 30
